@@ -1,33 +1,35 @@
 {
-  "name": "atom-html",
-  "version": "2.0.0",
-  "author": "Red Pixel Themes",
+  "name": "johnmichaelmiguel-com",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "css": "postcss assets/styles/main.css -o assets/styles/main.min.css --verbose",
-    "server-reload": "browser-sync start --config './browser-sync-config.js'",
-    "develop": "concurrently 'npm:css -- --watch' 'npm:server-reload'",
-    "build": "npm run css -- --env 'production'",
-    "format": "npx prettier ./**/*.html"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
   },
-  "browserslist": [
-    "last 2 versions",
-    "> 1%"
-  ],
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
-    "@tailwindcss/aspect-ratio": "^0.4.0",
-    "@tailwindcss/forms": "^0.4.0",
-    "@tailwindcss/typography": "^0.5.2",
-    "browser-sync": "^2.27.7",
-    "concurrently": "^7.0.0",
-    "cssnano": "^5.0.17",
-    "postcss-cli": "^9.1.0"
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.5.2"
   },
   "devDependencies": {
-    "autoprefixer": "^10.4.2",
-    "postcss": "^8.4.7",
-    "prettier": "^2.5.1",
-    "prettier-plugin-tailwindcss": "^0.1.8",
-    "tailwindcss": "^3.0.23"
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "svgo": {
+      "css-what": "^8.1.0"
+    }
   }
 }

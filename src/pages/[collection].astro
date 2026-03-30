@@ -1,0 +1,17 @@
+---
+import { publishedSections } from '../collections';
+import Layout from '../layouts/Layout.astro';
+import Entry from '../components/Entry.astro';
+
+export async function getStaticPaths() {
+  return (await publishedSections())
+    .filter(({entries}) => entries.length)
+    .map(({name, entries}) => ({params: {collection: name}, props: {entries}}));
+}
+const { entries } = Astro.props;
+const title = Astro.params.collection === 'writing' ? 'Writing' : 'Projects';
+---
+<Layout title={title} description={`${title} by John Michael Miguel`}>
+  <h1>{title}</h1>
+  {entries.map(({data,id}) => <Entry title={data.title} description={data.description} date={data.date} href={`/${Astro.params.collection}/${id}/`} />)}
+</Layout>

@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', ({ data }) => !data.draft);
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Layout title={entry.data.title} description={entry.data.description}>
+  <article class="article">
+    <header>
+      <h1>{entry.data.title}</h1>
+      <p class="description">{entry.data.description}</p>
+      {entry.data.link && <p><a href={entry.data.link}>Visit project &rarr;</a></p>}
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Layout>
+
+<style>
+  .description { color: var(--muted); }
+  a, .prose :global(a) { color: var(--accent); }
+  .prose { line-height: 1.75; overflow-wrap: anywhere; }
+  .prose :global(pre) { overflow-x: auto; padding: 1rem; background: var(--surface); border: 1px solid var(--line); }
+  .prose :global(code) { font-family: var(--mono); font-size: 0.9em; }
+  .prose :global(:not(pre) > code) { background: var(--surface); padding: 0.15em 0.3em; }
+  .prose :global(img) { max-width: 100%; height: auto; }
+</style>

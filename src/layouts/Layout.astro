@@ -1,0 +1,66 @@
+---
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/ibm-plex-sans';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/global.css';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const pageTitle = title === 'John Michael Miguel' ? title : `${title} · John Michael Miguel`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.url} />
+    <link rel="icon" href="/fire.svg" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/night.png', Astro.site)} />
+    <link rel="alternate" type="application/rss+xml" title="Writing" href="/rss.xml" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header class="mast">
+      <a class="home" href="/" aria-label="John, home"><img src="/fire.svg" width="28" height="28" alt="" />john</a>
+      <div class="location">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg>
+        Manama<span id="clock"></span>
+      </div>
+      <button id="theme" aria-label="Switch to light theme">
+        <svg class="night" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/>
+        </svg>
+        <svg class="day" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+          <path d="M21 14A9.3 9.3 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/>
+        </svg>
+      </button>
+    </header>
+    <main><slot /></main>
+    <script>
+      const clock = document.querySelector('#clock')!;
+      const manama = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Bahrain', hour:'2-digit', minute:'2-digit'});
+      function tick() { clock.textContent = manama.format(new Date()); }
+      tick();
+      setInterval(tick, 10000);
+      const theme = document.querySelector('#theme')!;
+      const root = document.documentElement;
+      function label() {
+        theme.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'light' ? 'dark' : 'light'} theme`);
+      }
+      label();
+      theme.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        label();
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>

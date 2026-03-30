@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { publishedSections } from '../collections';
+const sections = await publishedSections();
+---
+<Layout title="John Michael Miguel" description="John’s personal site. Software, backend systems, and the things I’m figuring out along the way.">
+  <div class="landscape" aria-hidden="true">
+    <img class="night" src="/night.png" width="400" height="132" alt="" />
+    <img class="day" src="/day.png" width="400" height="132" alt="" />
+  </div>
+  <section class="intro">
+    <h1>Hey, I’m John<span>.</span></h1>
+    <p>I build software, mostly on the backend.</p>
+    <p>Lately, I’ve been working on job orchestration and distributed workers.</p>
+    <p>This is my corner of the internet for things I’ve built and notes on what I’m learning along the way.</p>
+  </section>
+  {sections.map(({name, entries}) => entries.length > 0 && (
+    <section class="collection">
+      <h2>{name}</h2>
+      {entries.slice(0,4).map(entry => (
+        <a class="item" href={`/${name}/${entry.id}/`}>
+          {entry.data.title}
+          {entry.data.date && <time datetime={entry.data.date.toISOString()}>{entry.data.date.getUTCFullYear()}</time>}
+        </a>
+      ))}
+      {entries.length > 4 && <a href={`/${name}/`}>All {name} →</a>}
+    </section>
+  ))}
+  <footer>
+    <nav aria-label="Elsewhere">
+      <a href="https://github.com/jmcmiguel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22v-3c-3 .8-3.8-1.1-4.3-2.1-.4-.8-1-1.2-1.7-1.4M15 22v-3.9c0-1-.2-1.6-.8-2.1 3-.4 6.3-1.6 6.3-6.6 0-1.5-.5-2.7-1.4-3.6.1-.5.6-2-.2-3.8-1.5 0-3.2 1-4 1.6-2-.5-4-.5-5.8 0C8.3 3 6.6 2 5.1 2c-.8 1.8-.3 3.3-.2 3.8-.9.9-1.4 2.1-1.4 3.6 0 5 3.3 6.2 6.3 6.6-.6.5-.8 1.2-.8 2.1v1"/></svg>
+        GitHub
+      </a>
+      <a href="https://www.linkedin.com/in/johnmichaelmiguel-c/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path stroke-width="2" d="M7.5 10.5v6.4m0-9.6v.1m4 9.5v-6.4m0 2.7c0-3.6 5.1-3.9 5.1-.2v3.9"/></svg>
+        LinkedIn
+      </a>
+      <a href="mailto:dev@johnmichaelmiguel.com">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+        Email
+      </a>
+      {sections[0].entries.length > 0 && <a href="/rss.xml">RSS</a>}
+    </nav>
+  </footer>
+</Layout>
+<style>
+  .landscape img {
+    width: 100%; height: auto; min-height: 152px;
+    object-fit: cover; object-position: 67%; image-rendering: pixelated; border-radius: 9px;
+  }
+  .landscape { display: grid; }
+  .intro { margin-top: clamp(36px, 5.3vh, 54px); max-width: 65ch; }
+  h1 { margin: 0 0 16px; }
+  h1 span { color: var(--accent); }
+  p { margin: 0 0 16px; }
+  .collection,footer { border-top: 1px solid var(--line); margin-top: 34px; padding-top: 22px; }
+  .collection h2 { text-transform: capitalize; margin-top: 0; }
+  .collection a { display: block; padding: 4px 0; }
+  .collection .item { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+  .item time { font: .8rem var(--mono); color: var(--muted); }
+  nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px clamp(18px,4vw,34px); }
+  nav a { display: inline-flex; align-items: center; gap: 8px; padding-block: 6px; text-decoration: none; color: var(--body); font-size: 16px; }
+  nav svg { width: 19px; height: 19px; }
+  nav a:hover,nav a:focus-visible { color: var(--accent); }
+  @media (max-width: 410px) {
+    nav a { gap: 5px; font-size: 14px; }
+    nav svg { width: 16px; }
+  }
+</style>

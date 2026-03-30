@@ -1,0 +1,55 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1422;
+  --surface: #122036;
+  --text: #f4efe5;
+  --body: #becadc;
+  --muted: #99abc3;
+  --accent: #ffb879;
+  --line: #253348;
+  --serif: 'Newsreader Variable', Georgia, serif;
+  --mono: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Sans Variable', sans-serif;
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f8f3e9;
+  --surface: #eee8db;
+  --text: #1b2c43;
+  --body: #344961;
+  --muted: #586577;
+  --accent: #aa4b24;
+  --line: #d8d3c8;
+}
+:root[data-theme=light] .night, :root:not([data-theme=light]) .day { display: none; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--body);
+  max-width: 808px;
+  margin: auto;
+  padding: clamp(16px, 4vh, 44px) 24px 64px;
+  font-size: 18px;
+  line-height: 1.65;
+}
+a { color: var(--accent); text-underline-offset: .22em; }
+button { color: inherit; border: none; background: none; cursor: pointer; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+::selection { background: var(--accent); color: var(--bg); }
+h1,h2,h3 { color: var(--text); font-family: var(--serif); font-weight: 500; line-height: 1.12; }
+h1 { font-size: clamp(2.45rem, 6vw, 3.25rem); letter-spacing: -.035em; }
+.mast,.home,.location,#theme { display: flex; align-items: center; }
+.mast { margin-bottom: clamp(22px, 3.4vh, 42px); }
+.home { gap: 10px; font: 400 1.05rem var(--mono); color: var(--text); text-decoration: none; letter-spacing: -.045em; }
+.home:hover,#theme:hover { color: var(--accent); }
+.location { margin-left: auto; font: 400 .81rem var(--mono); color: var(--muted); gap: 8px; }
+.location::after { content:''; height: 17px; border-right: 1px solid var(--line); margin: 0 8px 0 12px; }
+#theme { width: 44px; height: 44px; justify-content: center; margin-right:-10px; }
+@media (max-width: 480px) {
+  body { padding-inline: 20px; font-size: 17px; }
+  .location { font-size: .71rem; gap: 5px; }
+  .location svg { display: none; }
+  .location::after { margin: 0 0 0 5px; }
+  .home { gap: 6px; font-size: .95rem; }
+}
