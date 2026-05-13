@@ -1,10 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { labels, publications } from '../../collections';
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('writing', ({ data }) => !data.draft);
-  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  const entries = await publications();
+  return entries.map((entry) => ({ params: { collection: entry.collection, id: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
@@ -17,17 +18,23 @@ const date = entry.data.date.toLocaleDateString('en', {
 <Layout title={entry.data.title} description={entry.data.description}>
   <article class="article">
     <header>
-      <time datetime={entry.data.date.toISOString()}>{date}</time>
+      <div class="meta">
+        {entry.collection === 'case-studies' && <span>Case study · </span>}
+        <time datetime={entry.data.date.toISOString()}>{date}</time>
+      </div>
       <h1>{entry.data.title}</h1>
       <p class="description">{entry.data.description}</p>
     </header>
     <div class="prose"><Content /></div>
-    <footer><a href="/writing/">← All writing</a></footer>
+    <footer><a href={`/${entry.collection}/`}>← All {labels[entry.collection].toLowerCase()}</a></footer>
   </article>
 </Layout>
 
 <style>
-  time { color: var(--muted); font-family: var(--mono); font-size: 0.8rem; }
+  .meta { color: var(--muted); font-family: var(--mono); font-size: 0.8rem; }
+  .meta span { color: var(--accent); }
+  .prose :global(li) { margin-block: .75rem; }
+  .prose :global(strong) { color: var(--text); }
   .description { color: var(--muted); }
   footer { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.5rem; }
   .prose :global(h2) { margin: 2.25rem 0 1rem; }

@@ -8,9 +8,10 @@ the static output in `dist/`.
 
 ## Publishing
 
-Add a Markdown or MDX file to `src/content/writing/` or `src/content/projects/`.
-Use a URL-friendly filename. Both collections require `title` and `description`
-in YAML frontmatter. Writing requires a `date` (`YYYY-MM-DD`); projects accept
+Add a Markdown or MDX file to `src/content/case-studies/`, `src/content/writing/`,
+or `src/content/projects/`. Use a URL-friendly filename. All collections require
+`title` and `description` in YAML frontmatter. Case studies and writing require
+a `date` (`YYYY-MM-DD`); projects accept
 an optional date and an optional `link` (HTTP or HTTPS).
 
 Set `draft: true` to exclude an entry from public pages and RSS. Draft files
@@ -18,7 +19,7 @@ are still visible in the repository. Keep confidential material outside Git.
 
 The homepage lists up to four entries per collection. Empty collections
 have no index page and may produce empty-collection warnings during builds.
-The writing feed is available at `/rss.xml`.
+The feed for case studies and writing is available at `/rss.xml`.
 
 ## Hosting
 

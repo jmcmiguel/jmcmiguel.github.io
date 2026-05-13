@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { publishedSections } from '../collections';
+import { labels, publishedSections } from '../collections';
 const sections = await publishedSections();
 ---
 <Layout title="John Michael Miguel" description="John’s personal site. Software, backend systems, and the things I’m figuring out along the way.">
@@ -16,14 +16,14 @@ const sections = await publishedSections();
   </section>
   {sections.map(({name, entries}) => entries.length > 0 && (
     <section class="collection">
-      <h2>{name}</h2>
+      <h2>{labels[name]}</h2>
       {entries.slice(0,4).map(entry => (
         <a class="item" href={`/${name}/${entry.id}/`}>
           {entry.data.title}
           {entry.data.date && <time datetime={entry.data.date.toISOString()}>{entry.data.date.getUTCFullYear()}</time>}
         </a>
       ))}
-      {entries.length > 4 && <a href={`/${name}/`}>All {name} →</a>}
+      {entries.length > 4 && <a href={`/${name}/`}>All {labels[name].toLowerCase()} →</a>}
     </section>
   ))}
   <footer>
@@ -40,7 +40,7 @@ const sections = await publishedSections();
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
         Email
       </a>
-      {sections[0].entries.length > 0 && <a href="/rss.xml">RSS</a>}
+      {sections.some(({name, entries}) => name !== 'projects' && entries.length > 0) && <a href="/rss.xml">RSS</a>}
     </nav>
   </footer>
 </Layout>
@@ -55,7 +55,7 @@ const sections = await publishedSections();
   h1 span { color: var(--accent); }
   p { margin: 0 0 16px; }
   .collection,footer { border-top: 1px solid var(--line); margin-top: 34px; padding-top: 22px; }
-  .collection h2 { text-transform: capitalize; margin-top: 0; }
+  .collection h2 { margin-top: 0; }
   .collection a { display: block; padding: 4px 0; }
   .collection .item { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
   .item time { font: .8rem var(--mono); color: var(--muted); }
