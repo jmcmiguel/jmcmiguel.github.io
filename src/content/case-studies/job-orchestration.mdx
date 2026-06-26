@@ -1,0 +1,94 @@
+---
+title: "Orchestrating jobs across distributed workers"
+description: "How we recover a run when a worker disappears, reject stale results, and stop a broken job from retrying indefinitely."
+date: 2026-12-20
+---
+
+import RunnerDiagram from '../../components/RunnerDiagram.astro';
+
+A worker loses contact with the orchestrator. Its lease expires, so another worker takes over. A minute later, the first worker reconnects and reports success. Which result should count?
+
+That’s a failure scenario I had to account for while working on an internal job runner. **Only the current owner of a run can report its outcome.** That rule has to hold even if the original worker finishes first.
+
+## Why we built a runner
+
+We had jobs that needed specific execution environments. **The workers aren’t interchangeable.** A single pool can span many virtual machines and physical hosts, each with its own operating system, hardware, network access, and physical location.
+
+For example, one job might need a GPU. Another might need access to a private network at a particular site. An idle worker with plenty of compute is still the wrong choice if it can’t reach that network.
+
+Our jobs ran outside CI/CD, but the way a self-hosted CI runner picks up work was a good fit. Workers poll for work, and a central orchestrator decides what each one can run.
+
+The orchestrator owns the queue, schedules, and recovery.
+
+<RunnerDiagram kind="architecture" />
+
+## Choosing workers by label
+
+We give workers **labels** that describe what they can do or reach. A job specifies the labels it requires. When a worker polls, the orchestrator only offers it runs whose requirements it meets.
+
+For example, a job that requires `gpu` can run on just one machine in the pool below. A job that requires `net-a` has two options: VM 01 and Physical host 01. Both can reach the same network despite having different hardware.
+
+<RunnerDiagram kind="labels" />
+
+That lets us add a second GPU worker without editing the jobs that need it. Once the new worker registers and carries the `gpu` label, those jobs have another place to run.
+
+## Jobs, runs, and attempts
+
+We track work at three levels:
+
+- A **job** defines a Docker image and an entrypoint. It can also specify required worker labels, credentials, and a cron schedule.
+- A **run** represents one execution of that job. It has a status, a timeout, and a history of attempts.
+- An **attempt** is one worker’s turn to execute the run. A lease gives that worker temporary ownership.
+
+That distinction lets us keep one record of a scheduled execution even when two different workers have tried to finish it.
+
+## One run, two attempts
+
+When two workers poll at the same time, only one can claim a given run. The harder case comes later, when we can’t tell whether the worker crashed or just lost its connection.
+
+<RunnerDiagram kind="handoff" />
+
+Once A’s lease expires, a background process called the **reaper** puts the abandoned run back in the queue. The job’s label requirements still apply. B can take over only if its labels match. If A was the only worker with the required label, the run has to wait for an eligible worker.
+
+Now suppose A reports success. Checking whether the run is still active would let that result through: the run *is* active, because B is working on it. The orchestrator also has to check whether the result belongs to the current attempt. A can neither finish B’s attempt nor overwrite a result B has already submitted.
+
+There’s a limit to what that protects. If A sent a request to an external service before losing its connection, B might send the same request again. The lease controls whose result we accept. It can’t undo an external side effect.
+
+## A retry budget for each run, a circuit breaker for each job
+
+Moving a run to a healthy worker helps when a machine dies. It won’t fix a job that fails on every machine because a dependency changed.
+
+Within a run, retries use backoff to give the dependency time to recover. But a scheduled job has another way to keep failing: each tick of the cron schedule can create a fresh run with a fresh retry budget.
+
+That’s why the circuit breaker sits at the **job** level. After enough consecutive failures, the orchestrator stops dispatching that job. A broken job can’t keep hitting the same external service indefinitely just because it’s on a schedule.
+
+<RunnerDiagram kind="retries" />
+
+## Worker identity and registration
+
+Bringing a worker online takes two steps:
+
+1. **Provision an identity in Central IAM.** We create a service account for the worker in our central identity and access management system. This lets us reuse the existing authentication infrastructure.
+2. **Register through the Orchestrator API.** The worker authenticates using its service account and calls the API to register. The orchestrator owns the registration. Creating the account alone doesn’t add a worker to the pool.
+
+<RunnerDiagram kind="registration" />
+
+## Configuring credentials per job
+
+The service account identifies the worker to the orchestrator. Some jobs also need credentials to call external services while they run.
+
+We added **credential types** to the job configuration. For each job, we select the types it needs and manually enter the corresponding secrets.
+
+For example, a job might use a web search API key to retrieve documents, then an LLM API key to summarize them. It needs both keys to do the work, even if it never saves the summary. A different job on the same worker might need a database password to write records or storage credentials to upload files to an S3 bucket.
+
+<RunnerDiagram kind="credentials" />
+
+At dispatch, the orchestrator injects only the credentials configured for that job. Database passwords, storage keys, LLM API keys, and other secret values stay out of run logs and audit records.
+
+AI agents also help build and repair jobs. We give them a dedicated role with limited permissions so they can do that work without full administrative access to the orchestrator.
+
+## Following a run through recovery
+
+The orchestrator keeps logs, artifacts, and attempt history for each run. Operators can review changes in the audit log and use reports to track usage, performance, and capacity. Other systems can subscribe to outcome webhooks.
+
+For the opening scenario, the first thing I’d look at is the attempt history. A’s late success and B’s recovery belong to the same run. Seeing both attempts together explains why the orchestrator rejected a success report and kept the run open.

@@ -1,0 +1,212 @@
+---
+const figures = {
+  architecture: [1, 'Workers poll for work. The orchestrator assigns each run to one eligible worker at a time.'],
+  labels: [2, 'Only Physical host 01 has the required gpu label. The other three workers are ineligible even if they’re idle.'],
+  handoff: [3, 'One run changes hands. Read from top to bottom.'],
+  retries: [4, 'Backoff spaces out attempts within a run. The circuit breaker stops dispatch across runs of the same job.'],
+  registration: [5, 'Central IAM provides the identity. The Orchestrator API registers the worker.'],
+  credentials: [6, 'The same worker can run both jobs. Each run receives its own configured credentials at dispatch.'],
+} as const;
+interface Props { kind: keyof typeof figures }
+const { kind } = Astro.props;
+const [number, caption] = figures[kind];
+const workers = [
+  { name: 'VM 01', os: 'Linux', hardware: '4 vCPUs', network: 'A', site: 'East', labels: ['linux', 'net-a'] },
+  { name: 'VM 02', os: 'Windows', hardware: '8 vCPUs', network: 'B', site: 'West', labels: ['windows', 'net-b'] },
+  { name: 'Physical host 01', os: 'Linux', hardware: 'GPU', network: 'A', site: 'East', labels: ['linux', 'net-a', 'gpu'] },
+  { name: 'Physical host 02', os: 'Linux', hardware: 'ARM64', network: 'C', site: 'North', labels: ['linux', 'net-c', 'arm64'] },
+];
+const requiredLabel = 'gpu';
+---
+
+<figure id={`fig-${kind}`}>
+  {kind === 'architecture' && (
+    <div class="diagram" role="img" aria-label="The orchestrator schedules and queues runs and recovers abandoned work. Workers poll the API and report results. The API returns assigned runs.">
+      <div class="plane">
+        <strong>Orchestrator</strong>
+        <div class="modules">
+          <span>Scheduler</span><span>Run queue</span><span>Reaper</span>
+        </div>
+        <div class="api">Orchestrator API</div>
+      </div>
+      <div class="traffic">
+        <div class="connector up">Poll · Report results</div>
+        <div class="connector">Assign run</div>
+      </div>
+      <div class="pool">
+        <strong>Worker pool</strong>
+        <div class="modules"><span>Worker A</span><span>Worker B</span><span>Worker C</span></div>
+      </div>
+    </div>
+  )}
+  {kind === 'labels' && (
+    <div class="diagram" role="img" aria-label="Of four example machines, only Physical host 01 matches gpu. Both VM 01 and Physical host 01 match net-a.">
+      <div class="pool">
+        <strong>Worker pool</strong>
+        <div class="operations">Example job requires <span class="tag match">{requiredLabel}</span></div>
+        <div class="machines">
+          {workers.map(worker => (
+            <div class:list={['machine', { eligible: worker.labels.includes(requiredLabel) }]}>
+              <strong>
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  {worker.name.startsWith('VM') ? (
+                    <path d="M3 3h14v14H3z M7 17v4h14V7h-4" />
+                  ) : (
+                    <path d="M3 3h18v7H3z M3 14h18v7H3z M7 6.5h1 M7 17.5h1" />
+                  )}
+                </svg>
+                {worker.name}
+              </strong>
+              <span>{worker.os} · {worker.hardware}</span>
+              <span>Network {worker.network} · Site {worker.site}</span>
+              <div class="labels">
+                {worker.labels.map(label => <span class:list={['tag', { match: label === requiredLabel }]}>{label}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+  {kind === 'handoff' && (
+    <div class="diagram sequence" role="img" aria-label="Time flows down. The orchestrator assigns attempt 1 to A. A’s lease expires and the reaper requeues the run. B receives attempt 2. The orchestrator rejects A’s late success and accepts B’s result.">
+      <div class="actors"><span>Worker A</span><strong>Orchestrator</strong><span>Worker B</span></div>
+      <div class="message left reverse">Attempt 1</div>
+      <div class="event">A’s lease expires · Run requeued</div>
+      <div class="message right">Attempt 2</div>
+      <div class="message left stale">Late success</div>
+      <div class="event">A’s result rejected</div>
+      <div class="message right reverse">Success</div>
+      <div class="event accepted">B’s result accepted</div>
+    </div>
+  )}
+  {kind === 'retries' && (
+    <div class="diagram" role="img" aria-label="Within a run, a failed attempt leads to backoff and a retry if budget remains. Across runs, consecutive failures reach the job’s threshold, opening the circuit breaker and pausing dispatch.">
+      <div class="pool">
+        <strong>Within one run</strong>
+        <div class="steps"><span>Attempt fails</span>→<span>Backoff</span>→<span>Retry</span></div>
+      </div>
+      <div class="connector">Budget exhausted · Run fails</div>
+      <div class="plane">
+        <strong>Across runs of the same job</strong>
+        <div class="steps"><span>Failure threshold reached</span>→<span>Breaker opens</span>→<span>Dispatch stops</span></div>
+      </div>
+    </div>
+  )}
+  {kind === 'registration' && (
+    <div class="diagram" role="img" aria-label="First, a service account is provisioned in Central IAM. The worker then authenticates using that account and registers through the Orchestrator API.">
+      <div class="identity"><strong>Central IAM</strong></div>
+      <div class="connector">1. Provision service account</div>
+      <div class="event">Worker</div>
+      <div class="connector">2. Register using that identity</div>
+      <div class="event accepted">Orchestrator API</div>
+    </div>
+  )}
+  {kind === 'credentials' && (
+    <div class="diagram" role="img" aria-label="Two example jobs run on the same worker. Job A receives web search and LLM API keys to find and summarize documents. Job B receives database and storage credentials to write records and upload files to S3.">
+      <div class="plane">
+        <strong>Job configuration</strong>
+        <div class="operations">Select credential types and enter secrets per job</div>
+      </div>
+      <div class="traffic">
+        <div class="connector">Search and LLM API keys</div>
+        <div class="connector">Database and S3 credentials</div>
+      </div>
+      <div class="pool">
+        <strong>Same worker, separate runs</strong>
+        <div class="modules jobs"><span>Job A</span><span>Job B</span></div>
+      </div>
+      <div class="traffic">
+        <div class="connector">Find and summarize documents</div>
+        <div class="connector">Write records and upload files</div>
+      </div>
+      <div class="traffic">
+        <div><div class="event">Web search · LLM</div></div>
+        <div><div class="event">Database · S3</div></div>
+      </div>
+    </div>
+  )}
+  <figcaption>
+    <span>Fig. {number}</span>
+    {caption}
+  </figcaption>
+</figure>
+
+<style>
+  figure { margin: 2rem 0; font-size: 1rem; line-height: 1.4; }
+  figcaption { display: flex; gap: .75rem; margin-top: .8rem; font-size: .9rem; color: var(--muted); }
+  figcaption span { white-space: nowrap; font-family: var(--mono); color: var(--accent); }
+  .diagram {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background-color: var(--surface);
+    background-image: radial-gradient(var(--line) .8px, transparent .8px);
+    background-size: 14px 14px;
+    padding: 1.6rem clamp(.4rem, 3vw, 2rem);
+    text-align: center;
+    font-size: clamp(.75rem, 2.6vw, 1rem);
+  }
+  .identity, .plane, .pool, .event, .actors > * {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+    padding: .6em .8em;
+  }
+  .event { width: fit-content; margin: auto; }
+  .identity { max-width: 18rem; margin: auto; border: 1px dashed var(--muted); }
+  .steps { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: .3em; margin-top: .8em; }
+  .steps span { text-wrap: balance; }
+  .plane, .pool { max-width: 32rem; margin: auto; padding: 1em .4em; }
+  .plane { border-color: var(--accent); }
+  .machines { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5em; margin: .75em .4em 0; }
+  .machine { display: grid; gap: .15em; background: var(--surface); border-radius: 5px; padding: .75em .25em; font-size: max(.9em, .75rem); }
+  .machine strong { display: flex; align-items: center; justify-content: center; gap: .4em; margin-bottom: .2em; }
+  .machine svg { color: var(--accent); flex-shrink: 0; }
+  .machine > span:last-of-type { color: var(--muted); }
+  .machine.eligible { box-shadow: inset 0 0 0 1px var(--accent); }
+  .labels { display: flex; flex-wrap: wrap; justify-content: center; gap: .3em; margin-top: .35em; }
+  .tag { display: inline-block; background: var(--bg); padding: .15em .45em; border-radius: 4px; font: .75rem var(--mono); }
+  .match { background: var(--accent); color: var(--bg); }
+  @media (max-width: 420px) {
+    .machine strong { flex-direction: column; }
+    .machines { margin-inline: 0; }
+  }
+  .plane strong, .actors strong, .accepted { color: var(--accent); }
+  .modules, .traffic, .actors { display: flex; justify-content: center; }
+  .api { margin: 1em .5em 0; padding: .5em; border-radius: 4px; background: var(--surface); }
+  .operations { margin-top: .3em; color: var(--muted); }
+  .modules { margin-top: .75em; }
+  .modules span { width: 33.33%; }
+  .jobs { max-width: 30rem; margin-inline: auto; }
+  .jobs span { width: 50%; }
+  .modules span + span { border-left: 1px solid var(--line); }
+  .connector { display: grid; justify-items: center; position: relative; color: var(--muted); }
+  .connector::before, .connector::after { content: ''; height: 1.35em; border-left: 1px solid currentColor; }
+  .connector::after { width: .65em; height: 1.5em; border: 0; background: currentColor;
+    clip-path: polygon(44% 0,56% 0,56% 67%,100% 67%,50% 100%,0 67%,44% 67%); }
+  .connector.up::before { grid-row: 3; }
+  .connector.up::after { grid-row: 1; transform: rotate(180deg); }
+  .traffic { max-width: 30rem; margin: auto; }
+  .traffic > * { width: 50%; padding-inline: .35em; text-wrap: balance; }
+  .sequence { position: relative; isolation: isolate; padding-inline: 0; }
+  .sequence::before {
+    content: ''; position: absolute; inset: 3rem 12% 3rem;
+    border-inline: 1px dashed var(--muted);
+    background: linear-gradient(var(--muted), var(--muted)) center / 1px 100% no-repeat;
+    opacity: .55; z-index: -1;
+  }
+  .actors { position: relative; }
+  .actors > * { padding: .55em .25em; }
+  .actors span { position: absolute; width: 23%; }
+  .actors span:first-child { left: .5%; }
+  .actors span:last-child { right: .5%; }
+  .message {
+    width: 38%; position: relative; margin-block: 1.35em;
+    border-bottom: 1px solid currentColor; padding-bottom: .4em;
+  }
+  .message::after { content: ''; position: absolute; bottom: -.32em; right: 0;
+    width: .55em; height: .55em; border-top: 1px solid; border-right: 1px solid; transform: rotate(45deg); }
+  .reverse::after { left: 0; transform: rotate(-135deg); }
+  .left { margin-left: auto; margin-right: 50%; }
+  .right { margin-left: 50%; }
+  .stale { border-bottom-style: dashed; color: var(--accent); }
+  .accepted { border-color: currentColor; }
+</style>
