@@ -9,8 +9,14 @@ export async function getStaticPaths() {
     .map(({name, entries}) => ({params: {collection: name}, props: {entries, title: labels[name]}}));
 }
 const { entries, title } = Astro.props;
+const descriptions = {
+  'case-studies': 'Case studies by John Michael Miguel on building software and backend systems.',
+  writing: 'Writing by John Michael Miguel about software, backend systems, and lessons learned.',
+  projects: 'Software projects built by John Michael Miguel.',
+};
+const description = descriptions[Astro.params.collection as keyof typeof descriptions];
 ---
-<Layout title={title} description={`${title} by John Michael Miguel`}>
+<Layout title={title} description={description} type="collection">
   <h1>{title}</h1>
   {entries.map(({data,id}) => <Entry title={data.title} description={data.description} date={data.date} href={`/${Astro.params.collection}/${id}/`} />)}
 </Layout>

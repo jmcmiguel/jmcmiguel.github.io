@@ -7,6 +7,8 @@ const publication = (folder: string) => defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
   }),
@@ -17,6 +19,8 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
     date: z.coerce.date().optional(),
     link: z.httpUrl().optional(),
     draft: z.boolean().default(false),

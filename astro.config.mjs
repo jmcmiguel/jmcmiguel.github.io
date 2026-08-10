@@ -4,5 +4,6 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://johnmichaelmiguel.com',
+  build: { inlineStylesheets: 'always' },
   integrations: [mdx(), sitemap()],
 });

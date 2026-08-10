@@ -15,7 +15,9 @@ const date = entry.data.date.toLocaleDateString('en', {
 });
 ---
 
-<Layout title={entry.data.title} description={entry.data.description}>
+<Layout title={entry.data.title} description={entry.data.description}
+  type={entry.collection === 'case-studies' ? 'TechArticle' : 'BlogPosting'}
+  image={entry.data.image} imageAlt={entry.data.imageAlt} date={entry.data.date}>
   <article class="article">
     <header>
       <div class="meta">
