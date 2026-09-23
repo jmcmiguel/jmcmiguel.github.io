@@ -1,6 +1,9 @@
 # johnmichaelmiguel.com
 
-Personal site built with Astro and native CSS. Fonts and artwork are served locally.
+Personal site built with Astro and Tailwind CSS v4 via `@tailwindcss/vite`.
+Fonts and artwork are served locally. `src/styles/global.css` defines the
+theme and shared Markdown styles. Tailwind Preflight is omitted to preserve
+the site's browser-default typography and spacing.
 
 Use Node 24 and `npm ci`. Run `npm run dev` for development, `npm run check`
 for type checks, and `npm run build` followed by `npm run preview` to review

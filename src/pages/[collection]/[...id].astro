@@ -18,32 +18,16 @@ const date = entry.data.date.toLocaleDateString('en', {
 <Layout title={entry.data.title} description={entry.data.description}
   type={entry.collection === 'case-studies' ? 'TechArticle' : 'BlogPosting'}
   image={entry.data.image} imageAlt={entry.data.imageAlt} date={entry.data.date}>
-  <article class="article">
+  <article>
     <header>
-      <div class="meta">
-        {entry.collection === 'case-studies' && <span>Case study · </span>}
+      <div class="font-mono text-[.8rem] text-muted">
+        {entry.collection === 'case-studies' && <span class="text-accent">Case study · </span>}
         <time datetime={entry.data.date.toISOString()}>{date}</time>
       </div>
       <h1>{entry.data.title}</h1>
-      <p class="description">{entry.data.description}</p>
+      <p class="text-muted">{entry.data.description}</p>
     </header>
     <div class="prose"><Content /></div>
-    <footer><a href={`/${entry.collection}/`}>← All {labels[entry.collection].toLowerCase()}</a></footer>
+    <footer class="mt-10 border-t border-line pt-6"><a href={`/${entry.collection}/`}>← All {labels[entry.collection].toLowerCase()}</a></footer>
   </article>
 </Layout>
-
-<style>
-  .meta { color: var(--muted); font-family: var(--mono); font-size: 0.8rem; }
-  .meta span { color: var(--accent); }
-  .prose :global(li) { margin-block: .75rem; }
-  .prose :global(strong) { color: var(--text); }
-  .description { color: var(--muted); }
-  footer { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.5rem; }
-  .prose :global(h2) { margin: 2.25rem 0 1rem; }
-  .prose { line-height: 1.75; overflow-wrap: anywhere; }
-  .prose :global(pre) { overflow-x: auto; padding: 1rem; background: var(--surface); border: 1px solid var(--line); }
-  .prose :global(code) { font-family: var(--mono); font-size: 0.9em; }
-  .prose :global(:not(pre) > code) { background: var(--surface); padding: 0.15em 0.3em; }
-  .prose :global(img) { max-width: 100%; height: auto; }
-  .prose :global(a) { color: var(--accent); }
-</style>

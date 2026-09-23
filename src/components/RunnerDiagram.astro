@@ -19,7 +19,7 @@ const workers = [
 const requiredLabel = 'gpu';
 ---
 
-<figure id={`fig-${kind}`}>
+<figure id={`fig-${kind}`} class="mx-0 my-8 text-[1rem] leading-[1.4]">
   {kind === 'architecture' && (
     <div class="diagram" role="img" aria-label="The orchestrator schedules and queues runs and recovers abandoned work. Workers poll the API and report results. The API returns assigned runs.">
       <div class="plane">
@@ -126,16 +126,13 @@ const requiredLabel = 'gpu';
       </div>
     </div>
   )}
-  <figcaption>
-    <span>Fig. {number}</span>
+  <figcaption class="mt-[.8rem] flex gap-3 text-[.9rem] text-muted">
+    <span class="font-mono whitespace-nowrap text-accent">Fig. {number}</span>
     {caption}
   </figcaption>
 </figure>
 
 <style>
-  figure { margin: 2rem 0; font-size: 1rem; line-height: 1.4; }
-  figcaption { display: flex; gap: .75rem; margin-top: .8rem; font-size: .9rem; color: var(--muted); }
-  figcaption span { white-space: nowrap; font-family: var(--mono); color: var(--accent); }
   .diagram {
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -163,7 +160,7 @@ const requiredLabel = 'gpu';
   .machine > span:last-of-type { color: var(--muted); }
   .machine.eligible { box-shadow: inset 0 0 0 1px var(--accent); }
   .labels { display: flex; flex-wrap: wrap; justify-content: center; gap: .3em; margin-top: .35em; }
-  .tag { display: inline-block; background: var(--bg); padding: .15em .45em; border-radius: 4px; font: .75rem var(--mono); }
+  .tag { display: inline-block; background: var(--bg); padding: .15em .45em; border-radius: 4px; font: .75rem var(--font-mono); }
   .match { background: var(--accent); color: var(--bg); }
   @media (max-width: 420px) {
     .machine strong { flex-direction: column; }
