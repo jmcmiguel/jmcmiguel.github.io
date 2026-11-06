@@ -32,9 +32,9 @@ Astro generates `/sitemap-index.xml` from the built pages. Keep the URL in
 `public/robots.txt` aligned with `site` in `astro.config.mjs`. After deployment,
 verify the public robots file and submit the sitemap index in Search Console.
 
-Pull requests and deployments run three Lighthouse audits per page for each
-device profile. Median thresholds are 95 for performance and 100 for
-accessibility, best practices and SEO. To reproduce locally after building,
+Lighthouse audits are optional and run locally only. The configuration runs
+three audits per page per device profile, with median thresholds of 95 for
+performance and 100 for accessibility, best practices and SEO. After building,
 use Chrome (or set `CHROME_PATH` to a compatible browser) and run:
 
 ```sh
